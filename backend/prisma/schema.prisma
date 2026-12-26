@@ -1,0 +1,287 @@
+// Prisma schema — Waste Management & Sustainable Development Platform
+// Database: MySQL 8
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  CITIZEN
+  ADMIN
+  OPERATOR
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  VALIDATED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum InterventionStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ScheduleStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+enum CampaignStatus {
+  DRAFT
+  PUBLISHED
+  DEACTIVATED
+}
+
+enum CollectionPointType {
+  RECYCLING_CENTER
+  COLLECTION_POINT
+  DROP_OFF
+  WASTE_BIN
+}
+
+enum NotificationType {
+  REPORT
+  INTERVENTION
+  SCHEDULE
+  CAMPAIGN
+  SYSTEM
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        RoleName @unique
+  description String?  @db.VarChar(255)
+  users       User[]
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model User {
+  id                   Int                     @id @default(autoincrement())
+  firstName            String                  @map("first_name") @db.VarChar(60)
+  lastName             String                  @map("last_name") @db.VarChar(60)
+  email                String                  @unique @db.VarChar(150)
+  passwordHash         String                  @map("password_hash") @db.VarChar(255)
+  phone                String?                 @db.VarChar(30)
+  roleId               Int                     @map("role_id")
+  role                 Role                    @relation(fields: [roleId], references: [id])
+  isActive             Boolean                 @default(true) @map("is_active")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  reports              Report[]                @relation("CitizenReports")
+  assignedReports      Report[]                @relation("AssignedOperatorReports")
+  interventions        Intervention[]          @relation("OperatorInterventions")
+  campaignParticipants CampaignParticipant[]
+  notifications        Notification[]
+  createdCampaigns     Campaign[]              @relation("CampaignCreator")
+  createdObjectives    EnvironmentalObjective[] @relation("ObjectiveCreator")
+  createdSchedules     CollectionSchedule[]    @relation("ScheduleCreator")
+
+  @@index([roleId])
+  @@index([isActive])
+  @@map("users")
+}
+
+model WasteCategory {
+  id                  Int                  @id @default(autoincrement())
+  name                String               @unique @db.VarChar(100)
+  description         String               @db.Text
+  sortingInstructions String               @map("sorting_instructions") @db.Text
+  imagePath           String?              @map("image_path") @db.VarChar(255)
+  isActive            Boolean              @default(true) @map("is_active")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  reports             Report[]
+  schedules           CollectionSchedule[]
+
+  @@map("waste_categories")
+}
+
+model Report {
+  id                 Int            @id @default(autoincrement())
+  description        String?        @db.Text
+  categoryId         Int            @map("category_id")
+  category           WasteCategory  @relation(fields: [categoryId], references: [id])
+  citizenId          Int            @map("citizen_id")
+  citizen            User           @relation("CitizenReports", fields: [citizenId], references: [id])
+  assignedOperatorId Int?           @map("assigned_operator_id")
+  assignedOperator   User?          @relation("AssignedOperatorReports", fields: [assignedOperatorId], references: [id], onDelete: SetNull)
+  latitude           Decimal        @db.Decimal(10, 7)
+  longitude          Decimal        @db.Decimal(10, 7)
+  status             ReportStatus   @default(PENDING)
+  adminNote          String?        @map("admin_note") @db.Text
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+  images             ReportImage[]
+  interventions      Intervention[]
+
+  @@index([status])
+  @@index([citizenId])
+  @@index([categoryId])
+  @@index([assignedOperatorId])
+  @@index([createdAt])
+  @@map("reports")
+}
+
+model ReportImage {
+  id           Int      @id @default(autoincrement())
+  reportId     Int      @map("report_id")
+  report       Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  filePath     String   @map("file_path") @db.VarChar(255)
+  originalName String?  @map("original_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  sizeBytes    Int      @map("size_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([reportId])
+  @@map("report_images")
+}
+
+model CollectionPoint {
+  id          Int                   @id @default(autoincrement())
+  name        String                @unique @db.VarChar(150)
+  description String?               @db.Text
+  address     String                @db.VarChar(255)
+  latitude    Decimal               @db.Decimal(10, 7)
+  longitude   Decimal               @db.Decimal(10, 7)
+  type        CollectionPointType   @default(COLLECTION_POINT)
+  isActive    Boolean               @default(true) @map("is_active")
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("collection_points")
+}
+
+model CollectionSchedule {
+  id              Int            @id @default(autoincrement())
+  title           String         @db.VarChar(150)
+  area            String         @db.VarChar(150)
+  collectionDate  DateTime       @map("collection_date") @db.Date
+  startTime       String         @map("start_time") @db.VarChar(5)
+  endTime         String         @map("end_time") @db.VarChar(5)
+  wasteCategoryId Int?           @map("waste_category_id")
+  wasteCategory   WasteCategory? @relation(fields: [wasteCategoryId], references: [id], onDelete: SetNull)
+  notes           String?        @db.Text
+  status          ScheduleStatus @default(SCHEDULED)
+  createdById     Int?           @map("created_by")
+  createdBy       User?          @relation("ScheduleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@index([collectionDate])
+  @@index([status])
+  @@index([area])
+  @@map("collection_schedules")
+}
+
+model Intervention {
+  id             Int                @id @default(autoincrement())
+  reportId       Int                @map("report_id")
+  report         Report             @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  operatorId     Int                @map("operator_id")
+  operator       User               @relation("OperatorInterventions", fields: [operatorId], references: [id])
+  plannedDate    DateTime           @map("planned_date") @db.Date
+  status         InterventionStatus @default(PLANNED)
+  notes          String?            @db.Text
+  completionDate DateTime?          @map("completion_date")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  @@index([reportId])
+  @@index([operatorId])
+  @@index([status])
+  @@map("interventions")
+}
+
+model Campaign {
+  id           Int                   @id @default(autoincrement())
+  title        String                @db.VarChar(150)
+  description  String                @db.Text
+  startDate    DateTime              @map("start_date") @db.Date
+  endDate      DateTime              @map("end_date") @db.Date
+  imagePath    String?               @map("image_path") @db.VarChar(255)
+  status       CampaignStatus        @default(DRAFT)
+  createdById  Int?                  @map("created_by")
+  createdBy    User?                 @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+  participants CampaignParticipant[]
+
+  @@index([status])
+  @@map("campaigns")
+}
+
+model CampaignParticipant {
+  id         Int      @id @default(autoincrement())
+  campaignId Int      @map("campaign_id")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId     Int      @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt   DateTime @default(now()) @map("joined_at")
+
+  @@unique([campaignId, userId])
+  @@index([userId])
+  @@map("campaign_participants")
+}
+
+model EnvironmentalObjective {
+  id           Int                      @id @default(autoincrement())
+  title        String                   @db.VarChar(150)
+  description  String?                  @db.Text
+  period       String                   @db.VarChar(50)
+  startDate    DateTime?                @map("start_date") @db.Date
+  endDate      DateTime?                @map("end_date") @db.Date
+  createdById  Int?                     @map("created_by")
+  createdBy    User?                    @relation("ObjectiveCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  updatedAt    DateTime                 @updatedAt @map("updated_at")
+  indicators   EnvironmentalIndicator[]
+
+  @@map("environmental_objectives")
+}
+
+model EnvironmentalIndicator {
+  id           Int                    @id @default(autoincrement())
+  objectiveId  Int                    @map("objective_id")
+  objective    EnvironmentalObjective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  name         String                 @db.VarChar(150)
+  description  String?                @db.Text
+  unit         String?                @db.VarChar(50)
+  targetValue  Decimal                @map("target_value") @db.Decimal(14, 2)
+  currentValue Decimal                @default(0) @map("current_value") @db.Decimal(14, 2)
+  period       String?                @db.VarChar(50)
+  createdAt    DateTime               @default(now()) @map("created_at")
+  updatedAt    DateTime               @updatedAt @map("updated_at")
+
+  @@index([objectiveId])
+  @@map("environmental_indicators")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String           @db.VarChar(150)
+  message   String           @db.Text
+  type      NotificationType @default(SYSTEM)
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}

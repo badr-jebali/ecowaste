@@ -1,0 +1,435 @@
+{
+  "info": {
+    "_postman_id": "b1f1c0de-7a5e-4d1e-9a10-ec0a57e00001",
+    "name": "EcoWaste API — Acceptance Flow",
+    "description": "End-to-end collection for the Waste Management & Sustainable Development Platform. Requests run top to bottom; tokens and IDs are captured automatically. Before running 'Submit report', pick 1-3 local images (JPEG/PNG/WEBP, <=5 MB each) in the 'images' form-data field.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "adminToken", "value": "" },
+    { "key": "operatorToken", "value": "" },
+    { "key": "citizenToken", "value": "" },
+    { "key": "reportId", "value": "" },
+    { "key": "interventionId", "value": "" },
+    { "key": "imageUrl", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "description": "Public health check."
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('citizenToken', body.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Nour\",\n  \"lastName\": \"Mansouri\",\n  \"email\": \"nour.postman@example.com\",\n  \"password\": \"CitizenPass1!\",\n  \"phone\": \"+216 20 123 456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Self-registration always creates a CITIZEN account. Re-running returns 409 (email already used) — then use 'Login citizen' instead."
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@waste.local\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login operator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('operatorToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@waste.local\",\n  \"password\": \"Operator123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login citizen (seeded)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('citizenToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@waste.local\",\n  \"password\": \"Citizen123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Use this instead of Register when you just want the seeded citizen (owns the demo data)."
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog (citizen)",
+      "item": [
+        {
+          "name": "Waste categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Collection points — near Tunis",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/collection-points?nearLat=36.8065&nearLng=10.1815&radiusKm=10"
+          }
+        },
+        {
+          "name": "Upcoming schedules",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/schedules?upcoming=true"
+          }
+        },
+        {
+          "name": "Published campaigns",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/campaigns"
+          }
+        },
+        {
+          "name": "Join first campaign (run after copying its id)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/campaigns/1/join",
+            "description": "Replace 1 with a PUBLISHED campaign id that is currently within its start/end dates."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acceptance flow",
+      "item": [
+        {
+          "name": "1. Citizen submits report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));",
+                  "const report = pm.response.json().data.report;",
+                  "pm.collectionVariables.set('reportId', report.id);",
+                  "pm.collectionVariables.set('imageUrl', report.images[0].url);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "categoryId", "value": "1", "type": "text" },
+                { "key": "description", "value": "Postman demo: overflowing public bin near the school", "type": "text" },
+                { "key": "latitude", "value": "36.8189", "type": "text" },
+                { "key": "longitude", "value": "10.1758", "type": "text" },
+                { "key": "images", "type": "file", "src": "photo.png" }
+              ]
+            },
+            "url": "{{baseUrl}}/reports",
+            "description": "multipart/form-data. Replace photo.png with a real local image. categoryId must be an ACTIVE category id (seed 'Plastic' is usually 1)."
+          }
+        },
+        {
+          "name": "2. Admin lists pending reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/reports?status=PENDING"
+          }
+        },
+        {
+          "name": "3. Admin validates report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"VALIDATED\"\n}" },
+            "url": "{{baseUrl}}/reports/{{reportId}}/status"
+          }
+        },
+        {
+          "name": "4. Admin assigns intervention to operator (id 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('interventionId', pm.response.json().data.intervention.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": {{reportId}},\n  \"operatorId\": 2,\n  \"plannedDate\": \"2027-01-15\",\n  \"notes\": \"Bring a truck and bags.\"\n}"
+            },
+            "url": "{{baseUrl}}/interventions",
+            "description": "Report must be VALIDATED. Adjust operatorId if operator@waste.local is not id 2 in your database (check GET /users?role=OPERATOR as admin). plannedDate can be any YYYY-MM-DD."
+          }
+        },
+        {
+          "name": "5. Operator sees assigned interventions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{operatorToken}}" }],
+            "url": "{{baseUrl}}/interventions"
+          }
+        },
+        {
+          "name": "6. Operator starts intervention",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{operatorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"notes\": \"On site, starting collection.\"\n}" },
+            "url": "{{baseUrl}}/interventions/{{interventionId}}/status"
+          }
+        },
+        {
+          "name": "7. Operator adds a note",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{operatorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Bin emptied and area cleaned.\"\n}" },
+            "url": "{{baseUrl}}/interventions/{{interventionId}}/notes"
+          }
+        },
+        {
+          "name": "8. Operator completes intervention",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{operatorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\",\n  \"notes\": \"Work finished.\"\n}" },
+            "url": "{{baseUrl}}/interventions/{{interventionId}}/status"
+          }
+        },
+        {
+          "name": "9. Admin resolves report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\",\n  \"note\": \"Verified on site by the municipal team.\"\n}" },
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "description": "Only allowed after the latest non-cancelled intervention is COMPLETED."
+          }
+        },
+        {
+          "name": "10. Citizen sees resolved report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "11. Citizen notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/notifications?limit=50"
+          }
+        },
+        {
+          "name": "12. Citizen contribution statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }],
+            "url": "{{baseUrl}}/statistics/citizen"
+          }
+        },
+        {
+          "name": "13. Admin dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/statistics/dashboard"
+          }
+        },
+        {
+          "name": "Protected report photo (Bearer token required)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "http://localhost:5000{{imageUrl}}",
+            "description": "imageUrl from step 1 is relative to the backend origin (e.g. /api/v1/files/<uuid>.png). Returns 401 without a token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin resources",
+      "item": [
+        {
+          "name": "Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Objectives & indicators",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/objectives"
+          }
+        },
+        {
+          "name": "Create collection point",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Point de collecte Postman\",\n  \"description\": \"Demo point created from Postman\",\n  \"address\": \"Avenue Habib Bourguiba, Tunis\",\n  \"latitude\": 36.8005,\n  \"longitude\": 10.1815,\n  \"type\": \"COLLECTION_POINT\"\n}"
+            },
+            "url": "{{baseUrl}}/collection-points"
+          }
+        },
+        {
+          "name": "Create schedule (notifies all citizens)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Plastic collection — Centre Ville\",\n  \"area\": \"Centre Ville\",\n  \"collectionDate\": \"2027-01-10\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"11:00\",\n  \"notes\": \"Leave bins outside before 08:00.\"\n}"
+            },
+            "url": "{{baseUrl}}/schedules"
+          }
+        },
+        {
+          "name": "Create awareness campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Clean-up Day\",\n  \"description\": \"A demo awareness campaign created through the Postman collection.\",\n  \"startDate\": \"2027-01-05\",\n  \"endDate\": \"2027-01-20\",\n  \"status\": \"PUBLISHED\"\n}"
+            },
+            "url": "{{baseUrl}}/campaigns"
+          }
+        }
+      ]
+    }
+  ]
+}

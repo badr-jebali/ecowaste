@@ -1,0 +1,832 @@
+# SOFTWARE PROJECT SPECIFICATION
+## Waste Management & Sustainable Development Platform
+
+**Project type:** Mobile + Web + Backend  
+**Project objective:** Build a Minimum Viable Product (MVP) for a digital waste management platform that connects citizens, waste management administrators, and field operators.
+
+---
+
+## 1. PROJECT OVERVIEW
+
+The project aims to develop a centralized digital platform for waste management and environmental monitoring.
+
+The platform will consist of three main components:
+
+1. **Android Mobile Application:** Used by citizens to report waste, locate collection points, follow reports, and participate in environmental activities.
+2. **Web Application:** Used by administrators and managers to manage reports, collection points, collection schedules, field operations, awareness campaigns, and environmental indicators.
+3. **Backend API:** Responsible for authentication, business logic, data processing, communication between applications, and database management.
+
+All components must communicate through a centralized REST API and share the same MySQL database.
+
+### Main objective
+
+Create a functional, reliable, and extensible MVP that demonstrates the complete waste reporting and management workflow without requiring any paid infrastructure or subscriptions.
+
+---
+
+## 2. TECHNOLOGY STACK
+
+The development team must use the following technologies.
+
+| Component | Technology | Purpose |
+|---|---|---|
+| Android application | Android Studio + Kotlin | Citizen mobile application |
+| Mobile architecture | MVVM | Organize mobile application code |
+| Mobile UI | Jetpack Compose | Android user interface |
+| Web application | Next.js | Administrative dashboard |
+| Web language | TypeScript | Type-safe web development |
+| Web styling | Tailwind CSS | Responsive user interface |
+| Backend | Node.js + Express.js | REST API and business logic |
+| Database | MySQL | Centralized data storage |
+| ORM | Prisma | Database access and migrations |
+| Authentication | JWT + bcrypt | Secure user authentication |
+| API communication | REST + JSON | Communication between clients and backend |
+| Web maps | OpenStreetMap + Leaflet | Display geographical information |
+| Android maps | OpenStreetMap using an Android-compatible mapping library | Mobile map integration |
+| API testing | Postman | API testing and documentation |
+| Version control | Git + GitHub | Source code management |
+
+### Important requirements
+
+- Google Maps must NOT be used.
+- The geographical solution must be based on OpenStreetMap.
+- The database must be MySQL.
+- Both applications must consume the same backend API.
+- No paid API or subscription should be required for the initial MVP.
+- The architecture must allow future expansion without rewriting the entire application.
+
+---
+
+## 3. SYSTEM USERS AND ROLES
+
+The platform will support three main user roles.
+
+### 3.1 Citizen
+
+Citizens use the Android application.
+
+Permissions:
+
+- Register an account.
+- Log in and log out.
+- Update their profile.
+- Create waste reports.
+- Upload photographs.
+- Share GPS coordinates.
+- View nearby collection points.
+- Consult collection schedules.
+- Track their submitted reports.
+- Consult waste sorting instructions.
+- View environmental campaigns.
+- Participate in campaigns.
+- View their individual contribution statistics.
+- Receive notifications.
+
+A citizen must only be able to access and modify their own reports and personal information.
+
+### 3.2 Administrator / Manager
+
+Administrators use the Next.js web dashboard.
+
+Permissions:
+
+- Access the administrative dashboard.
+- View all citizen reports.
+- Validate or reject reports.
+- Change report statuses.
+- Assign reports to field operators.
+- Manage collection points.
+- Manage waste categories.
+- Create and manage collection schedules.
+- Organize collection operations.
+- Monitor field interventions.
+- Create awareness campaigns.
+- Manage environmental objectives and indicators.
+- View statistics and reports.
+- Manage users and their roles.
+
+### 3.3 Field Operator
+
+Field operators are responsible for carrying out collection and cleaning operations.
+
+For the MVP, their management can be integrated into the web application.
+
+Permissions:
+
+- View assigned interventions.
+- Consult intervention locations.
+- View report details and photographs.
+- Update intervention status.
+- Add intervention notes.
+- Confirm completion of an intervention.
+
+---
+
+# 4. FUNCTIONAL REQUIREMENTS
+
+The implementation must be divided into modules.
+
+## MODULE A: AUTHENTICATION AND USER MANAGEMENT
+
+### Android
+
+- Citizen registration.
+- Login.
+- Logout.
+- Profile management.
+- Password hashing on the backend.
+- JWT-based authentication.
+
+### Web
+
+- Administrator login.
+- Role-based access control.
+- Protected administrative pages.
+- User management.
+
+### Expected result
+
+Only authenticated users can access protected functionality, and every user can access only the resources authorized by their role.
+
+## MODULE B: WASTE REPORTING
+
+This is the most important module of the MVP.
+
+### Android functionality
+
+A citizen must be able to:
+
+1. Open the reporting interface.
+2. Select a waste category.
+3. Take a photograph or select one from the gallery.
+4. Obtain their current GPS location.
+5. Add an optional description.
+6. Submit the report.
+7. Receive confirmation that the report was submitted.
+8. Follow its status.
+
+### Report information
+
+Each report should contain:
+
+- Unique report ID.
+- Citizen ID.
+- Waste category ID.
+- Description.
+- Photograph URL or file reference.
+- Latitude.
+- Longitude.
+- Submission date.
+- Report status.
+- Assigned operator ID (optional).
+
+### Report statuses
+
+The system should support:
+
+- PENDING: Newly submitted.
+- UNDER_REVIEW: Being reviewed.
+- VALIDATED: Approved by an administrator.
+- ASSIGNED: Assigned to an operator.
+- IN_PROGRESS: Intervention started.
+- RESOLVED: Problem resolved.
+- REJECTED: Report rejected.
+
+### Web functionality
+
+Administrators must be able to:
+
+- View all reports.
+- Filter reports by status.
+- Filter reports by category.
+- Search reports.
+- View report photographs.
+- View report locations on a map.
+- Validate or reject reports.
+- Assign reports to operators.
+- Update report statuses.
+
+## MODULE C: COLLECTION POINT MANAGEMENT
+
+Administrators must be able to:
+
+- Add collection points.
+- Edit collection points.
+- Delete or deactivate collection points.
+- Define their geographical coordinates.
+- Specify the collection point type.
+- View all collection points on a map.
+
+Citizens must be able to:
+
+- View collection points on a map.
+- Find nearby collection points.
+- Consult collection point details.
+
+Each collection point should contain:
+
+- ID.
+- Name.
+- Description.
+- Address.
+- Latitude.
+- Longitude.
+- Collection point type.
+- Active/inactive status.
+
+## MODULE D: COLLECTION SCHEDULE MANAGEMENT
+
+Administrators must be able to:
+
+- Create collection schedules.
+- Define collection dates.
+- Define collection times.
+- Associate schedules with geographical areas.
+- Update or cancel schedules.
+
+Citizens must be able to:
+
+- Consult collection schedules.
+- View upcoming collection dates.
+- Receive information about schedule changes.
+
+## MODULE E: WASTE CATEGORIES AND SORTING INSTRUCTIONS
+
+Administrators must be able to manage waste categories.
+
+Example categories:
+
+- Plastic.
+- Paper and cardboard.
+- Glass.
+- Organic waste.
+- Metal.
+- General waste.
+
+Each category should contain:
+
+- Name.
+- Description.
+- Sorting instructions.
+- Optional illustrative image.
+
+Citizens can consult these categories and their sorting instructions.
+
+## MODULE F: INTERVENTION MANAGEMENT
+
+Administrators must be able to create and assign interventions based on validated reports.
+
+Each intervention should contain:
+
+- Intervention ID.
+- Related report ID.
+- Assigned operator.
+- Planned date.
+- Intervention status.
+- Notes.
+- Completion date.
+
+Operators can update the status of their assigned interventions.
+
+## MODULE G: AWARENESS CAMPAIGNS
+
+Administrators can:
+
+- Create campaigns.
+- Edit campaigns.
+- Publish or deactivate campaigns.
+- Define campaign descriptions.
+- Define campaign dates.
+- Add campaign images.
+
+Citizens can:
+
+- View available campaigns.
+- Consult campaign details.
+- Participate in campaigns.
+
+For the MVP, participation can be recorded through a simple participation action.
+
+## MODULE H: ENVIRONMENTAL CONTRIBUTIONS AND ODD
+
+The system must provide basic environmental indicators.
+
+Administrators can manage:
+
+- Environmental objectives.
+- Indicator names.
+- Indicator descriptions.
+- Target values.
+- Current measured values.
+- Reporting periods.
+
+Citizens can consult their individual contributions, such as:
+
+- Number of reports submitted.
+- Number of resolved reports.
+- Number of campaigns joined.
+- Other validated contributions supported by the available data.
+
+The administrative dashboard must display basic environmental statistics.
+
+Important: The system must not automatically claim that a submitted report represents a quantity of recycled waste or a proven reduction in pollution. Such measurements require validated data.
+
+---
+
+# 5. GEOGRAPHICAL SYSTEM – OPENSTREETMAP
+
+OpenStreetMap will be used instead of Google Maps to avoid Google Maps API charges.
+
+### Web application
+
+Use:
+
+- Leaflet.
+- OpenStreetMap map tiles.
+
+The administrator should be able to:
+
+- Display collection points.
+- Display waste reports.
+- View geographical markers.
+- Click a marker to view its information.
+
+### Android application
+
+Use an Android-compatible OpenStreetMap mapping library.
+
+The citizen should be able to:
+
+- View their current position.
+- Select or confirm the reporting location.
+- View nearby collection points.
+- Navigate the map.
+
+### Geolocation
+
+Use the device GPS or browser geolocation capabilities, with user permission.
+
+### Cost and usage restrictions
+
+OpenStreetMap provides free geographical data, but public tile servers and geocoding services have usage policies.
+
+The development team must:
+
+- Respect OpenStreetMap tile usage policies.
+- Avoid excessive requests.
+- Avoid treating the public Nominatim service as an unlimited production geocoding API.
+- Use caching where appropriate.
+- Keep the mapping implementation replaceable if a different OSM-based provider is needed later.
+
+No Google Maps services should be integrated.
+
+---
+
+# 6. BACKEND ARCHITECTURE
+
+The backend must be developed using Node.js and Express.js.
+
+### Suggested project structure
+
+```text
+backend/
+│
+├── src/
+│   ├── config/
+│   │   ├── database.js
+│   │   └── environment.js
+│   │
+│   ├── controllers/
+│   ├── services/
+│   ├── routes/
+│   ├── middleware/
+│   ├── validators/
+│   ├── utils/
+│   │
+│   ├── app.js
+│   └── server.js
+│
+├── prisma/
+│   └── schema.prisma
+│
+├── uploads/
+│
+├── .env.example
+├── package.json
+└── README.md
+```
+
+### Backend responsibilities
+
+- Authentication and authorization.
+- Input validation.
+- Business logic.
+- Database communication.
+- Photograph uploads.
+- Report management.
+- Collection point management.
+- Intervention management.
+- Campaign management.
+- Statistics generation.
+- API error handling.
+
+### API organization
+
+All endpoints should use a consistent prefix:
+
+`/api/v1/`
+
+Suggested endpoint groups:
+
+| Module | Example endpoints |
+|---|---|
+| Authentication | POST /auth/register |
+| Authentication | POST /auth/login |
+| Users | GET /users/me |
+| Reports | POST /reports |
+| Reports | GET /reports |
+| Reports | GET /reports/:id |
+| Reports | PATCH /reports/:id/status |
+| Collection points | GET /collection-points |
+| Collection points | POST /collection-points |
+| Schedules | GET /schedules |
+| Schedules | POST /schedules |
+| Categories | GET /categories |
+| Categories | POST /categories |
+| Interventions | GET /interventions |
+| Interventions | POST /interventions |
+| Campaigns | GET /campaigns |
+| Campaigns | POST /campaigns |
+| Statistics | GET /statistics/dashboard |
+| Statistics | GET /statistics/citizen |
+
+All protected endpoints must validate the user's identity and permissions.
+
+---
+
+# 7. DATABASE DESIGN
+
+Use MySQL as the centralized database.
+
+The following tables are proposed for the initial architecture.
+
+| Table | Purpose |
+|---|---|
+| users | Store citizen, administrator and operator accounts |
+| roles | Store user roles |
+| waste_categories | Store waste categories |
+| reports | Store citizen waste reports |
+| report_images | Store report photographs and references |
+| collection_points | Store collection point information |
+| collection_schedules | Store collection calendars |
+| interventions | Store field interventions |
+| campaigns | Store awareness campaigns |
+| campaign_participants | Store citizen participation |
+| environmental_objectives | Store ODD objectives |
+| environmental_indicators | Store environmental indicators |
+| notifications | Store user notifications |
+
+### Database requirements
+
+- Use primary keys and foreign keys.
+- Define relationships between tables.
+- Use appropriate indexes.
+- Store GPS coordinates as decimal values.
+- Store passwords as secure hashes, never as plain text.
+- Use timestamps for creation and modification.
+- Use migrations to manage database changes.
+- Avoid duplicating information unnecessarily.
+
+The database must be designed before implementing the business modules.
+
+---
+
+# 8. WEB APPLICATION REQUIREMENTS
+
+The web application will be developed using Next.js.
+
+### Main pages
+
+1. Login page.
+2. Dashboard.
+3. Reports management.
+4. Report details.
+5. Map of reports.
+6. Collection points management.
+7. Collection schedules.
+8. Interventions management.
+9. Waste categories management.
+10. Awareness campaigns.
+11. Environmental objectives and indicators.
+12. Users management.
+
+### Dashboard indicators
+
+The initial dashboard should display:
+
+- Total reports.
+- Pending reports.
+- Validated reports.
+- Resolved reports.
+- Total collection points.
+- Total interventions.
+- Active campaigns.
+
+### Design requirements
+
+- Clean and professional interface.
+- Responsive design.
+- Sidebar navigation.
+- Data tables with pagination.
+- Search and filtering.
+- Clear status indicators.
+- Map integration.
+- Charts for basic statistics.
+
+The interface should be simple enough for non-technical administrative users.
+
+---
+
+# 9. ANDROID APPLICATION REQUIREMENTS
+
+The Android application will be developed using Android Studio and Kotlin.
+
+### Main screens
+
+1. Splash screen.
+2. Login.
+3. Registration.
+4. Home screen.
+5. Create waste report.
+6. Map and nearby collection points.
+7. My reports.
+8. Report details.
+9. Collection schedules.
+10. Waste sorting instructions.
+11. Awareness campaigns.
+12. My environmental contributions.
+13. Notifications.
+14. User profile.
+
+### Technical requirements
+
+- Use Jetpack Compose for the interface.
+- Use MVVM architecture.
+- Use Retrofit for REST API communication.
+- Use Kotlin Coroutines for asynchronous operations.
+- Request GPS permissions properly.
+- Request camera and gallery permissions when needed.
+- Handle network errors.
+- Display loading indicators.
+- Validate forms before submission.
+- Store authentication tokens securely.
+
+The application must remain usable on standard Android devices.
+
+---
+
+# 10. SECURITY AND QUALITY REQUIREMENTS
+
+Security must be considered from the beginning.
+
+The backend must implement:
+
+- Password hashing with bcrypt.
+- JWT authentication.
+- Role-based authorization.
+- Request validation.
+- File upload validation.
+- Image size restrictions.
+- Secure environment variables.
+- Protection against unauthorized resource access.
+- Proper error handling.
+- Basic rate limiting.
+
+The team must also ensure:
+
+- Consistent API responses.
+- Clean and maintainable code.
+- Separation of concerns.
+- Database migrations.
+- Git-based version control.
+- Basic automated tests.
+- API documentation.
+
+Personal information and uploaded photographs must not be publicly exposed without authorization.
+
+---
+
+# 11. MVP DEVELOPMENT ROADMAP
+
+The development must follow incremental phases.
+
+## Phase 1 – Project initialization
+
+Tasks:
+
+- Create the GitHub repository.
+- Initialize the Express backend.
+- Initialize the Next.js frontend.
+- Create the Android Studio project.
+- Configure MySQL.
+- Configure Prisma.
+- Prepare environment variables.
+- Establish the initial project structure.
+
+Deliverable: All three applications run successfully in the development environment.
+
+## Phase 2 – Database and authentication
+
+Tasks:
+
+- Design the database.
+- Create database migrations.
+- Implement registration.
+- Implement login.
+- Implement JWT authentication.
+- Implement user roles.
+- Protect backend routes.
+- Connect both applications to the backend.
+
+Deliverable: Citizens and administrators can authenticate successfully.
+
+## Phase 3 – Core waste reporting
+
+Tasks:
+
+- Create the report database model.
+- Implement report creation APIs.
+- Implement photograph uploads.
+- Implement GPS coordinates.
+- Build the Android reporting screen.
+- Build the web reports management page.
+- Implement report status management.
+
+Deliverable: A citizen can submit a report, and an administrator can see and process it.
+
+## Phase 4 – OpenStreetMap integration
+
+Tasks:
+
+- Integrate OpenStreetMap into Android.
+- Integrate Leaflet into Next.js.
+- Display citizen locations.
+- Display waste reports.
+- Implement collection point markers.
+- Implement location selection.
+
+Deliverable: Users can view and interact with geographical information.
+
+## Phase 5 – Collection management
+
+Tasks:
+
+- Implement collection point management.
+- Implement collection schedules.
+- Implement waste categories.
+- Implement interventions.
+- Implement operator assignment.
+
+Deliverable: Administrators can organize and monitor collection operations.
+
+## Phase 6 – Awareness and environmental monitoring
+
+Tasks:
+
+- Implement awareness campaigns.
+- Implement citizen participation.
+- Implement environmental objectives.
+- Implement environmental indicators.
+- Implement basic statistics.
+- Build the administrative dashboard.
+
+Deliverable: Citizens can participate in campaigns, and administrators can monitor environmental indicators.
+
+## Phase 7 – Testing and MVP delivery
+
+Tasks:
+
+- Test all API endpoints.
+- Test authentication and permissions.
+- Test report creation.
+- Test photograph uploads.
+- Test GPS functionality.
+- Test the administrative dashboard.
+- Test Android navigation.
+- Fix bugs.
+- Prepare documentation.
+- Prepare the MVP demonstration.
+
+Deliverable: A functional and documented MVP.
+
+---
+
+# 12. ZERO-COST MVP STRATEGY
+
+The first version must be developed without paid services.
+
+### Tools and services
+
+| Requirement | Proposed solution | Initial cost |
+|---|---|---|
+| Android development | Android Studio | Free |
+| Kotlin | Kotlin | Free |
+| Web development | Next.js | Free |
+| Backend | Node.js + Express | Free |
+| Database | MySQL Community Edition | Free |
+| ORM | Prisma | Free for core ORM |
+| Maps | OpenStreetMap | Free data, subject to service policies |
+| Web maps | Leaflet | Free |
+| Version control | Git + GitHub Free | Free for basic use |
+| API testing | Postman Free or Bruno | Free for basic use |
+| Code editor | VS Code | Free |
+| Database administration | MySQL Workbench | Free |
+| Containerization | Docker Engine / Docker Desktop subject to license terms | Free where eligible |
+
+### Infrastructure strategy
+
+For the initial MVP:
+
+- Run MySQL locally.
+- Run Express locally.
+- Run Next.js locally.
+- Connect Android devices to the development backend through the local network.
+- Store uploaded photographs locally.
+- Use free development and testing tools.
+- Avoid paid hosting, domains, SMS services and commercial APIs.
+
+A public online deployment is not guaranteed to remain free. It should be considered a separate phase after the local MVP is complete.
+
+### Cost policy
+
+The team must not introduce a paid service, subscription, commercial API, or paid infrastructure without prior approval.
+
+---
+
+# 13. MVP ACCEPTANCE CRITERIA
+
+The MVP will be considered functional when the following workflow works from beginning to end:
+
+1. A citizen creates an account.
+2. The citizen logs in.
+3. The citizen creates a waste report.
+4. The citizen uploads a photograph.
+5. The application records GPS coordinates.
+6. The report is saved in MySQL.
+7. An administrator logs into the web application.
+8. The administrator sees the report.
+9. The administrator views its photograph and location.
+10. The administrator validates the report.
+11. The administrator assigns an intervention.
+12. The operator updates the intervention status.
+13. The administrator marks the report as resolved.
+14. The citizen can see the updated report status.
+15. The dashboard reflects the updated statistics.
+
+This complete workflow is the highest priority.
+
+Other features must not delay the delivery of this core functionality.
+
+---
+
+# 14. TEAM DEVELOPMENT RULES
+
+The engineer must organize the work using the following rules:
+
+1. Backend and database foundations must be established first.
+2. API contracts must be documented before frontend integration.
+3. Android and web developers must use the same API specifications.
+4. Every feature must be developed in a separate Git branch.
+5. Every completed feature must be tested before merging.
+6. Database changes must be handled through migrations.
+7. Sensitive configuration must never be committed to GitHub.
+8. The team must maintain a README explaining installation and execution.
+9. Every module must have clear acceptance criteria.
+10. Development must prioritize working features over unnecessary complexity.
+
+---
+
+# 15. FINAL EXPECTED DELIVERABLES
+
+At the end of the MVP development, the team must provide:
+
+- Android application source code.
+- Next.js web application source code.
+- Express.js backend source code.
+- MySQL database schema and migrations.
+- API documentation.
+- GitHub repository.
+- Installation instructions.
+- Test results.
+- MVP demonstration.
+- Basic technical documentation.
+
+**Final instruction to the engineering team:**
+
+Focus on building a working MVP, not a complete enterprise-level platform.
+
+The first priority is to establish the complete citizen reporting → administrator processing → field intervention → report resolution workflow.
+
+The application must be modular, maintainable, secure, and designed to support future features.
+
+Keep the initial development cost at zero by using free and open-source tools and running the infrastructure locally. Any future hosting or paid service must be approved separately.

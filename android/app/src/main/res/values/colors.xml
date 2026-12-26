@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="eco_background">#F4F8F5</color>
+    <color name="eco_surface">#FFFFFF</color>
+    <color name="eco_primary">#0F8A5F</color>
+</resources>
