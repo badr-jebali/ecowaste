@@ -3,6 +3,21 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// API base URL baked into BuildConfig.API_BASE_URL.
+// Override for a physical device on the local network, e.g.
+//   gradlew.bat assembleDebug -PapiBaseUrl=http://192.168.1.20:5000/api/v1/
+// or set the ECOWASTE_API_BASE_URL environment variable. Defaults to the Android emulator
+// host alias (10.0.2.2). The repository's build-lan-apk.bat fills this in automatically.
+val configuredApiBaseUrl: String = (
+    providers.gradleProperty("apiBaseUrl").orNull
+        ?: providers.environmentVariable("ECOWASTE_API_BASE_URL").orNull
+        ?: "http://10.0.2.2:5000/api/v1/"
+    ).trim().let { if (it.endsWith("/")) it else "$it/" }
+
+require(configuredApiBaseUrl.startsWith("http://") || configuredApiBaseUrl.startsWith("https://")) {
+    "apiBaseUrl must start with http:// or https:// (got: $configuredApiBaseUrl)"
+}
+
 android {
     namespace = "com.wasteplatform.citizen"
     compileSdk {
@@ -18,9 +33,9 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Android emulator loopback to the host machine.
-        // For a physical device replace with your computer's LAN IP, e.g. "http://192.168.1.20:5000/api/v1/"
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:5000/api/v1/\"")
+        // Default: Android emulator loopback to the host machine. Override with -PapiBaseUrl=...
+        // (used by the repository's build-lan-apk.bat for physical devices on the local network).
+        buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"")
     }
 
     buildTypes {
