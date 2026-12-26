@@ -1,19 +1,23 @@
 import type { ApiEnvelope, ApiErrorItem, Paginated } from './types';
 
-const rawUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+// In production the dashboard and API share one origin, and /api/* is routed
+// to the backend service by vercel.json. Locally, NEXT_PUBLIC_API_URL can point
+// at the separate backend dev server (see web/.env.example).
+const rawUrl = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
-/** Base URL of the API, e.g. http://localhost:5000/api/v1 (no trailing slash). */
+/** Base URL of the API, e.g. /api/v1 on Vercel or http://localhost:5000/api/v1 locally (no trailing slash). */
 export const API_URL = rawUrl.replace(/\/+$/, '');
 
 function deriveOrigin(url: string): string {
   try {
     return new URL(url).origin;
   } catch {
-    return 'http://localhost:5000';
+    // Relative API URL: protected files are served from the same origin.
+    return '';
   }
 }
 
-/** Origin that serves protected files, e.g. http://localhost:5000 */
+/** Origin that serves protected files, e.g. http://localhost:5000 locally, or '' on Vercel (same origin). */
 export const API_ORIGIN = deriveOrigin(API_URL);
 
 /** localStorage key holding the JWT. */
